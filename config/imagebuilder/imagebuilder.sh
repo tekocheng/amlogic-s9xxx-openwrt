@@ -204,7 +204,7 @@ rebuild_firmware() {
         acpid attr base-files bash bc blkid block-mount blockd bsdtar btrfs-progs busybox bzip2 \
         cgi-io chattr comgt comgt-ncm containerd coremark coreutils coreutils-base64 coreutils-nohup \
         coreutils-truncate curl docker docker-compose dockerd dosfstools dumpe2fs e2freefrag e2fsprogs \
-        exfat-mkfs f2fs-tools f2fsck fdisk gawk getopt git gzip hostapd-common iconv iw iwinfo jq \
+        ethtool exfat-mkfs f2fs-tools f2fsck fdisk gawk getopt git gzip hostapd-common iconv iw iwinfo jq \
         jshn kmod-brcmfmac kmod-brcmutil kmod-cfg80211 kmod-mac80211 libjson-script liblucihttp \
         liblucihttp-lua losetup lsattr lsblk lscpu mkf2fs mount-utils openssl-util parted \
         perl-http-date perlbase-file perlbase-getopt perlbase-time perlbase-unicode perlbase-utf8 \
@@ -221,6 +221,13 @@ rebuild_firmware() {
         \
         ${config_list} \
         "
+
+    # The official OpenWrt APK-based releases (25.12+) do not publish perlbase-unicode
+    # in the aarch64_generic feed, skip it to avoid 'unable to select packages'
+    if [[ "${op_sourse}" == "openwrt" ]] && grep -q "CONFIG_USE_APK=y" .config; then
+        echo -e "${INFO} perlbase-unicode is not available in the official OpenWrt APK feed, skipping it."
+        my_packages="${my_packages//perlbase-unicode /}"
+    fi
 
     # Rebuild firmware
     make image PROFILE="" PACKAGES="${my_packages}" FILES="files"
